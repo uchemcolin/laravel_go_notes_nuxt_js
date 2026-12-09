@@ -11,7 +11,6 @@ const message = ref('')
 const loading = ref(false)
 
 // Define the reactive password reset form.
-// The token and email are populated from the URL query parameters.
 const form = reactive({
   token: String(route.query.token || ''),
   email: String(route.query.email || ''),
@@ -20,30 +19,19 @@ const form = reactive({
 
 // Submit the new password along with the reset token and email address.
 const submit = async () => {
-  // Clear previous error and success messages.
   error.value = ''
   message.value = ''
-
-  // Indicate that the password reset request is being processed.
   loading.value = true
-
   try {
-    // Send the password reset details to the backend API.
     const res = await apiFetch<{ message: string }>('/reset-password', {
       method: 'POST',
       body: form,
     })
-
-    // Display the confirmation message returned by the backend.
     message.value = res.message
-
-    // Redirect the user to the login page after a short delay.
     setTimeout(() => navigateTo('/login'), 1500)
   } catch (e: any) {
-    // Display the API error or a fallback message if the reset fails.
     error.value = e?.data?.message || 'Reset failed.'
   } finally {
-    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }
@@ -53,6 +41,9 @@ const submit = async () => {
   <div class="flex items-center justify-center min-h-screen p-6">
     <div class="card w-full max-w-md bg-base-100 shadow-xl">
       <div class="card-body">
+        <div class="flex justify-end">
+          <ThemeToggle />
+        </div>
         <h1 class="card-title text-2xl mb-4">Set New Password</h1>
         <div v-if="error" class="alert alert-error mb-4">{{ error }}</div>
         <div v-if="message" class="alert alert-success mb-4">{{ message }}</div>

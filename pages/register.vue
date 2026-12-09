@@ -15,26 +15,14 @@ const form = reactive({
 
 // Submit the registration form to create a new user account.
 const submit = async () => {
-  // Clear any previous registration errors.
   error.value = ''
-
-  // Indicate that the registration request is being processed.
   loading.value = true
-
   try {
-    // Send the user's registration details to the backend API.
-    await apiFetch('/register', {
-      method: 'POST',
-      body: form,
-    })
-
-    // Redirect the newly registered user to the login page.
+    await apiFetch('/register', { method: 'POST', body: form })
     await navigateTo('/login')
   } catch (e: any) {
-    // Display the API error or a fallback registration message.
     error.value = e?.data?.message || 'Registration failed.'
   } finally {
-    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }
@@ -44,6 +32,9 @@ const submit = async () => {
   <div class="flex items-center justify-center min-h-screen p-6">
     <div class="card w-full max-w-md bg-base-100 shadow-xl">
       <div class="card-body">
+        <div class="flex justify-end">
+          <ThemeToggle />
+        </div>
         <h1 class="card-title text-2xl mb-4">Create Account</h1>
         <div v-if="error" class="alert alert-error mb-4">{{ error }}</div>
         <form @submit.prevent="submit">
