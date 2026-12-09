@@ -34,8 +34,12 @@ onMounted(load)
         <h1 class="card-title text-2xl">{{ note.title }}</h1>
         <p class="whitespace-pre-wrap text-base-content/70 mt-4">{{ note.body }}</p>
         <div class="divider"></div>
-        <img v-if="note.file_path" :src="`http://localhost:8000/storage/${note.file_path}`" class="max-w-xs rounded" />
+        <img v-if="note.file_path" :src="`http://localhost:8000/storage/${note.file_path}`" class="w-full max-w-md h-auto rounded-lg shadow object-contain" />
         <div class="flex gap-2 mt-4">
+          <!-- Edit button: navigates to the edit page -->
+          <NuxtLink :to="`/notes/edit?id=${note.id}`" class="btn btn-sm btn-outline">
+            Edit
+          </NuxtLink>
           <button class="btn btn-error btn-sm" @click="destroy">Delete</button>
         </div>
       </div>

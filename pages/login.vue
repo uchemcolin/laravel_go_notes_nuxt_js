@@ -42,10 +42,13 @@ const submit = async () => {
             {{ loading ? 'Logging in...' : 'Log In' }}
           </button>
         </form>
-        <p class="text-center mt-4 text-sm">
-          No account?
-          <NuxtLink to="/register" class="link link-primary">Register</NuxtLink>
-        </p>
+        <div class="flex flex-col items-center gap-2 mt-4 text-sm">
+            <div class="flex gap-1">
+                <span>No account?</span>
+                <NuxtLink to="/register" class="link link-primary">Register</NuxtLink>
+            </div>
+            <NuxtLink to="/forgot-password" class="link link-primary">Forgot Password?</NuxtLink>
+        </div>
       </div>
     </div>
   </div>

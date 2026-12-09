@@ -22,3 +22,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Ignore any files or folders whose names start with "____"
+____*
