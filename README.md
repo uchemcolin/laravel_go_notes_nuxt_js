@@ -170,6 +170,9 @@ Deploy the generated output to any static host, or run the Node server for SSR.
 
 ---
 
-## 15. License
+## 13. Connect
 
-MIT
+- LinkedIn: https://www.linkedin.com/in/tochukwu-uchem-802888144/
+- Website: https://uchemtochukwu.netlify.app/
+- GitHub: https://github.com/uchemcolin
+- GitLab: https://gitlab.com/uchemcolin

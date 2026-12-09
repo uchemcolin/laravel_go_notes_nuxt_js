@@ -1,24 +1,43 @@
 <script setup lang="ts">
+// Initialize the API utility for communicating with the backend.
 const { apiFetch } = useApi()
+
+// Track API errors, success messages, and form submission state.
 const error = ref('')
 const message = ref('')
 const loading = ref(false)
-const form = reactive({ email: '' })
 
+// Define the reactive form state for requesting a password reset link.
+const form = reactive({
+  email: '',
+})
+
+// Submit the forgot password form to request a password reset link.
 const submit = async () => {
+  // Clear previous error and success messages.
   error.value = ''
   message.value = ''
+
+  // Indicate that the request is being processed.
   loading.value = true
+
   try {
+    // Send the submitted email address to the password reset endpoint.
     const res = await apiFetch<{ message: string }>('/forgot-password', {
       method: 'POST',
       body: form,
     })
+
+    // Display the response message returned by the backend.
     message.value = res.message
+
+    // Clear the email field after a successful request.
     form.email = ''
   } catch (e: any) {
+    // Display the API error or a fallback message if the request fails.
     error.value = e?.data?.message || 'Request failed.'
   } finally {
+    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }

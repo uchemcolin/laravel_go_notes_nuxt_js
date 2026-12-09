@@ -1,27 +1,43 @@
 <script setup lang="ts">
+// Access the current route to retrieve the note ID from the URL.
 const route = useRoute()
+
+// Initialize the API utility for communicating with the backend.
 const { apiFetch } = useApi()
+
+// Store the retrieved note and any errors returned by the API.
 const note = ref<any>(null)
 const error = ref('')
 
+// Retrieve a single note using its ID from the current route.
 const load = async () => {
   try {
+    // Fetch the note details from the API.
     note.value = await apiFetch(`/notes/${route.params.id}`)
   } catch (e: any) {
+    // Display an error if the note cannot be retrieved.
     error.value = e?.data?.message || 'Note not found.'
   }
 }
 
+// Delete the current note after obtaining user confirmation.
 const destroy = async () => {
+  // Ask the user to confirm before permanently deleting the note.
   if (!confirm('Delete this note?')) return
+
   try {
+    // Send a DELETE request to remove the note from the backend.
     await apiFetch(`/notes/${route.params.id}`, { method: 'DELETE' })
+
+    // Redirect the user to the notes listing after successful deletion.
     await navigateTo('/notes')
   } catch (e: any) {
+    // Display an error if the deletion request fails.
     error.value = e?.data?.message || 'Delete failed.'
   }
 }
 
+// Retrieve the note details when the component is mounted.
 onMounted(load)
 </script>
 

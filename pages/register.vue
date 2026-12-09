@@ -1,19 +1,40 @@
 <script setup lang="ts">
+// Initialize the API utility for communicating with the backend.
 const { apiFetch } = useApi()
+
+// Track registration errors and form submission state.
 const error = ref('')
 const loading = ref(false)
 
-const form = reactive({ name: '', email: '', password: '' })
+// Define the reactive form state for registering a new user.
+const form = reactive({
+  name: '',
+  email: '',
+  password: '',
+})
 
+// Submit the registration form to create a new user account.
 const submit = async () => {
+  // Clear any previous registration errors.
   error.value = ''
+
+  // Indicate that the registration request is being processed.
   loading.value = true
+
   try {
-    await apiFetch('/register', { method: 'POST', body: form })
+    // Send the user's registration details to the backend API.
+    await apiFetch('/register', {
+      method: 'POST',
+      body: form,
+    })
+
+    // Redirect the newly registered user to the login page.
     await navigateTo('/login')
   } catch (e: any) {
+    // Display the API error or a fallback registration message.
     error.value = e?.data?.message || 'Registration failed.'
   } finally {
+    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }

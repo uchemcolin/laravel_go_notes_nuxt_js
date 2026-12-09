@@ -1,8 +1,17 @@
 <script setup lang="ts">
+// Access the current route to retrieve the note ID from the query parameters.
 const route = useRoute()
+
+// Initialize the API utility for communicating with the backend.
 const { apiFetch } = useApi()
+
+// Track API errors and form submission state.
 const error = ref('')
 const loading = ref(false)
+
+// Define the reactive form state for editing a note.
+// Includes the existing image path, an optional replacement file,
+// and a flag indicating whether the current image should be removed.
 const form = reactive({
   title: '',
   body: '',
@@ -11,41 +20,75 @@ const form = reactive({
   remove_file: false,
 })
 
+// Extract the note ID from the URL query parameters.
+// Convert it to a string and use an empty string when it is unavailable.
 const id = computed(() => String(route.query.id || ''))
 
+// Retrieve the existing note from the API and populate the form fields.
 const load = async () => {
+  // Stop if no note ID was provided in the URL.
   if (!id.value) return
+
   try {
+    // Fetch the note details using its ID.
     const n = await apiFetch<any>(`/notes/${id.value}`)
+
+    // Populate the form with the existing note information.
     if (n) {
       form.title = n.title
       form.body = n.body
       form.file_path = n.file_path || ''
     }
   } catch (e: any) {
+    // Display an error if the note cannot be retrieved.
     error.value = e?.data?.message || 'Note not found.'
   }
 }
 
+// Submit the updated note details to the backend API.
 const submit = async () => {
+  // Indicate that the form submission is in progress.
   loading.value = true
+
+  // Clear any previous error messages.
   error.value = ''
+
+  // Use FormData to support text fields and image uploads.
   const fd = new FormData()
+
+  // Append the updated note title and body.
   fd.append('title', form.title)
   fd.append('body', form.body)
+
+  // Include a replacement image if the user selected one.
   if (form.file) fd.append('file', form.file)
+
+  // Include the image removal flag when requested.
   if (form.remove_file) fd.append('remove_file', 'true')
+
+  // Spoof the HTTP PUT method because the multipart request
+  // is submitted using POST.
   fd.append('_method', 'PUT')
+
   try {
-    await apiFetch(`/notes/${id.value}`, { method: 'POST', body: fd })
+    // Send the updated note details to the backend.
+    await apiFetch(`/notes/${id.value}`, {
+      method: 'POST',
+      body: fd,
+    })
+
+    // Navigate to the updated note's details page after success.
     await navigateTo(`/notes/${id.value}`)
   } catch (e: any) {
+    // Display an error if the update request fails.
     error.value = e?.data?.message || 'Update failed.'
   } finally {
+    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }
 
+// Load the existing note when the component is mounted.
 onMounted(load)
 </script>
 

@@ -1,23 +1,44 @@
 <script setup lang="ts">
+// Initialize the API utility and retrieve the authentication token state.
 const { apiFetch, token } = useApi()
+
+// Track authentication errors and form submission state.
 const error = ref('')
 const loading = ref(false)
 
-const form = reactive({ email: '', password: '', device_name: 'Nuxt Web' })
+// Define the reactive login form.
+// The device_name identifies the client application when generating an API token.
+const form = reactive({
+  email: '',
+  password: '',
+  device_name: 'Nuxt Web',
+})
 
+// Authenticate the user and request a new API access token.
 const submit = async () => {
+  // Clear any previous authentication errors.
   error.value = ''
+
+  // Indicate that the login request is being processed.
   loading.value = true
+
   try {
+    // Send the user's credentials and device name to the token endpoint.
     const res = await apiFetch<{ token: string }>('/tokens', {
       method: 'POST',
       body: form,
     })
+
+    // Store the generated API token for subsequent authenticated requests.
     token.value = res.token
+
+    // Redirect the authenticated user to the notes dashboard.
     await navigateTo('/notes')
   } catch (e: any) {
+    // Display the authentication error or a fallback message.
     error.value = e?.data?.message || 'Login failed.'
   } finally {
+    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }

@@ -1,49 +1,97 @@
+
 <script setup lang="ts">
+// Initialize the API utility and retrieve the stored authentication token.
 const { apiFetch, token } = useApi()
+
+// Store the retrieved notes and the total number of matching records.
 const notes = ref<any[]>([])
 const total = ref(0)
+
+// Track the search input, API errors, and loading state.
 const search = ref('')
 const error = ref('')
 const loading = ref(false)
 
-const form = reactive({ title: '', body: '', file: null as File | null })
+// Define the reactive form state for creating a new note.
+// The file field is optional and accepts an uploaded image.
+const form = reactive({
+  title: '',
+  body: '',
+  file: null as File | null,
+})
 
+// Retrieve the authenticated user's notes from the API.
+// Supports optional keyword searching through the query string.
 const load = async () => {
+  // Indicate that the notes are being retrieved.
   loading.value = true
+
+  // Clear any previous error messages.
   error.value = ''
+
   try {
-    const q = search.value ? `?q=${encodeURIComponent(search.value)}` : ''
+    // Build the search query when a keyword has been provided.
+    const q = search.value
+      ? `?q=${encodeURIComponent(search.value)}`
+      : ''
+
+    // Fetch the notes and total matching record count from the API.
     const res = await apiFetch<{ data: any; total: number }>(`/notes${q}`)
+
+    // Update the notes collection and total count.
     notes.value = res.data.data
     total.value = res.total
   } catch (e: any) {
+    // Display an error if the notes cannot be retrieved.
     error.value = e?.data?.message || 'Failed to load notes.'
   } finally {
+    // Reset the loading state regardless of the request outcome.
     loading.value = false
   }
 }
 
+// Create a new note using the submitted form details.
 const create = async () => {
+  // Use FormData to support both text fields and image uploads.
   const fd = new FormData()
+
+  // Append the note title and body.
   fd.append('title', form.title)
   fd.append('body', form.body)
+
+  // Include the uploaded image if one has been selected.
   if (form.file) fd.append('file', form.file)
+
   try {
-    await apiFetch('/notes', { method: 'POST', body: fd })
+    // Send the new note to the backend API.
+    await apiFetch('/notes', {
+      method: 'POST',
+      body: fd,
+    })
+
+    // Clear the form after successful creation.
     form.title = ''
     form.body = ''
     form.file = null
+
+    // Refresh the notes listing to include the newly created note.
     await load()
   } catch (e: any) {
+    // Display an error if note creation fails.
     error.value = e?.data?.message || 'Failed to create note.'
   }
 }
 
+// Log out the current user by clearing the stored API token.
 const logout = async () => {
+  // Remove the authentication token from the API utility's state.
   token.value = null
+
+  // Redirect the user to the login page.
   await navigateTo('/login')
 }
 
+// Retrieve the user's notes when the component is mounted.
 onMounted(load)
 </script>
 
